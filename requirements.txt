@@ -1,0 +1,9 @@
+cryptography==45.0.6
+Flask==3.1.1
+flask_cors==6.0.1
+numpy==2.3.2
+opencv_python==4.12.0.88
+Pillow==11.3.0
+pyzbar==0.1.9
+qrcode==8.2
+Requests==2.32.4
