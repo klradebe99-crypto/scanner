@@ -1,0 +1,816 @@
+<!-- interface for the QR SCANNER -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Grocery QR Tools</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+
+            --primary-color: #3a59d1;
+            --primary-dark: #2c46b0;
+            --primary-light: #C8E6C9;
+            --error-color: #E53935;
+            --background: #f5f5f5;
+            --surface: #ffffff;
+            --text-primary: #212121;
+            --text-secondary: #757575;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding-bottom: 70px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 2rem;
+        }
+        
+        .tab {
+            padding: 1rem 2rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .tab.active {
+            border-bottom-color: var(--primary-color);
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .card {
+            background-color: var(--surface);
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        input[type="text"], input[type="file"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        button.secondary {
+            background-color: #757575;
+        }
+        
+        button.danger {
+            background-color: var(--error-color);
+        }
+        
+        .result {
+            padding: 1rem;
+            border-radius: 4px;
+            margin-top: 1rem;
+            display: none;
+        }
+        
+        .result.valid {
+            background-color: var(--primary-light);
+            color: var(--primary-dark);
+            display: block;
+        }
+        
+        .result.invalid {
+            background-color: #FFCDD2;
+            color: var(--error-color);
+            display: block;
+        }
+        
+        .result.error {
+            background-color: #FFEBEE;
+            color: var(--error-color);
+            display: block;
+        }
+        
+        .qr-preview {
+            max-width: 250px;
+            margin: 1rem auto;
+            display: block;
+        }
+        
+        .camera-container {
+            position: relative;
+            max-width: 500px;
+            margin: 0 auto;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #000;
+        }
+        
+        #camera-feed {
+            width: 100%;
+            display: block;
+        }
+        
+        .scan-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70%;
+            height: 70%;
+            border: 4px solid var(--primary-color);
+            border-radius: 8px;
+            pointer-events: none;
+        }
+        
+        .scan-instruction {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            text-align: center;
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+            pointer-events: none;
+        }
+        
+        .file-upload {
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            cursor: pointer;
+        }
+        
+        .file-upload:hover {
+            border-color: var(--primary-color);
+        }
+        
+        .file-upload input {
+            display: none;
+        }
+        
+        .file-upload-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .file-upload-label i {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .camera-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .scanning-indicator {
+            display: none;
+            text-align: center;
+            margin: 1rem 0;
+            color: var(--primary-color);
+        }
+        
+        .scanning-indicator.active {
+            display: block;
+        }
+        
+        .scanning-indicator i {
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .cart-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--surface);
+            padding: 1rem;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .cart-summary {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .product-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .product-actions button {
+            flex: 1;
+        }
+        
+        .popup-notice {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background-color: #52ff3b;
+            padding: 10px;
+            text-align: center;
+            
+            z-index: 3000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            width: 100%;
+        }
+        
+        .close-notice {
+            background: none;
+            border: none;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                border-bottom: none;
+                border-left: 3px solid transparent;
+            }
+            
+            .tab.active {
+                border-left-color: var(--primary-color);
+                border-bottom: none;
+            }
+            
+            .product-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <!-- <div class="popup-notice" id="popupNotice">
+        Please allow popups for this site to view products
+        <button class="close-notice" onclick="document.getElementById('popupNotice').style.display='none'">&times;</button>
+    </div> -->
+
+    <div class="container">
+        <header>
+            <h1>Smart Grocery QR Tools</h1>
+            <p class="subtitle">Generate(Admin) and validate product QR codes(Customers)</p>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="generate">Generate QR Code</div>
+            <div class="tab" data-tab="upload">Scan from Upload</div>
+            <div class="tab" data-tab="camera">Scan with Camera</div>
+        </div>
+        
+        <div class="tab-content active" id="generate">
+            <div class="card">
+                <div class="form-group">
+                    <label for="product-path">Product Path</label>
+                    <input type="text" id="product-path" placeholder="products/123">
+                    <small>Enter the path after smartgrocery.co.za/store/</small>
+                </div>
+                
+                <button id="generate-btn">Generate QR Code</button>
+                
+                <div class="result" id="generate-result"></div>
+                
+                <div id="qr-preview-container" style="display: none;">
+                    <img id="qr-preview" class="qr-preview" src="" alt="QR Code">
+                    <button id="download-btn">Download QR Code</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="upload">
+            <div class="card">
+                <div class="file-upload">
+                    <label class="file-upload-label">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <span>Click to upload an image</span>
+                        <input type="file" id="file-upload" accept="image/*">
+                    </label>
+                </div>
+                
+                <div class="result" id="upload-result"></div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="camera">
+            <div class="card">
+                    <div class="camera-controls">
+                    <button id="start-camera">Start Camera</button>
+                    <button id="stop-camera" class="danger" style="display: none;">Stop Camera</button>
+                    <button id="capture-btn" class="secondary" style="display: none;">Capture QR Code</button>
+                    <button id="auto-scan-btn" class="secondary" style="display: none;">Auto Scan</button>
+                </div>
+                <br>
+                <div class="camera-container">
+                    <video id="camera-feed" autoplay playsinline></video>
+                    <div class="scan-overlay"></div>
+                    <div class="scan-instruction">Align QR code within box</div>
+                </div>
+                
+                <div class="scanning-indicator" id="scanning-indicator">
+                    <i class="fas fa-search"></i> Processing captured image...
+                </div>
+                
+
+                
+                <div class="result" id="camera-result"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="cart-bar">
+        <div class="cart-summary">
+            <i class="fas fa-shopping-cart"></i>
+            Smart Grocery
+        </div>
+        <button id="view-cart-btn" class="secondary">View Cart</button>
+    </div>
+    
+<script>
+    // Tab switching
+document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.tab).classList.add('active');
+        
+        // Stop camera when switching away from camera tab
+        if (tab.dataset.tab !== 'camera') {
+            stopCamera();
+        }
+    });
+});
+
+// Generate QR code
+document.getElementById('generate-btn').addEventListener('click', async () => {
+    const path = document.getElementById('product-path').value.trim();
+    const resultDiv = document.getElementById('generate-result');
+    
+    if (!path) {
+        resultDiv.textContent = 'Please enter a product path';
+        resultDiv.className = 'result error';
+        return;
+    }
+    
+    try {
+        const response = await fetch('/generate', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `path=${encodeURIComponent(path)}`
+        });
+        
+        if (response.ok) {
+            const blob = await response.blob();
+            const url = URL.createObjectURL(blob);
+            
+            document.getElementById('qr-preview').src = url;
+            document.getElementById('qr-preview-container').style.display = 'block';
+            
+            // Set up download button
+            document.getElementById('download-btn').onclick = () => {
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'smartgrocery_qr.png';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            };
+            
+            resultDiv.textContent = 'QR code generated successfully!';
+            resultDiv.className = 'result valid';
+        } else {
+            const error = await response.json();
+            resultDiv.textContent = error.error || 'Error generating QR code';
+            resultDiv.className = 'result error';
+        }
+    } catch (error) {
+        resultDiv.textContent = 'Error generating QR code: ' + error.message;
+        resultDiv.className = 'result error';
+    }
+});
+
+// File upload scanning
+document.getElementById('file-upload').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    const resultDiv = document.getElementById('upload-result');
+    
+    if (!file) return;
+    
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    try {
+        const response = await fetch('/scan/upload', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            if (data.status === 'valid') {
+                resultDiv.innerHTML = `
+                    <i class="fas fa-check-circle"></i> ${data.message}<br>
+                    <small>${data.data}</small>
+                    <div class="product-actions">
+                        <button class="view-product" data-url="${data.product_url}">Process</button>
+                    </div>
+                `;
+                resultDiv.className = 'result valid';
+            } else {
+                resultDiv.innerHTML = `<i class="fas fa-times-circle"></i> ${data.message}`;
+                resultDiv.className = 'result invalid';
+            }
+        } else {
+            resultDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${data.error}`;
+            resultDiv.className = 'result error';
+        }
+    } catch (error) {
+        resultDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> Error scanning image: ${error.message}`;
+        resultDiv.className = 'result error';
+    }
+});
+
+// Camera scanning
+let stream = null;
+let scanningInterval = null;
+let isAutoScanning = false;
+const video = document.getElementById('camera-feed');
+const startBtn = document.getElementById('start-camera');
+const stopBtn = document.getElementById('stop-camera');
+const captureBtn = document.getElementById('capture-btn');
+const autoScanBtn = document.getElementById('auto-scan-btn');
+const resultDiv = document.getElementById('camera-result');
+const scanningIndicator = document.getElementById('scanning-indicator');
+
+startBtn.addEventListener('click', startCamera);
+stopBtn.addEventListener('click', stopCamera);
+captureBtn.addEventListener('click', captureFrame);
+autoScanBtn.addEventListener('click', toggleAutoScan);
+
+async function startCamera() {
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({ 
+            video: { 
+                facingMode: 'environment',
+                width: { ideal: 1280 },
+                height: { ideal: 720 }
+            } 
+        });
+        video.srcObject = stream;
+        startBtn.style.display = 'none';
+        stopBtn.style.display = 'inline-block';
+        captureBtn.style.display = 'inline-block';
+        autoScanBtn.style.display = 'inline-block';
+        resultDiv.className = 'result';
+        resultDiv.innerHTML = '';
+    } catch (error) {
+        resultDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> Could not access camera: ${error.message}`;
+        resultDiv.className = 'result error';
+    }
+}
+
+function stopCamera() {
+    if (scanningInterval) {
+        clearInterval(scanningInterval);
+        scanningInterval = null;
+        isAutoScanning = false;
+        autoScanBtn.textContent = 'Auto Scan';
+    }
+    if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+    }
+    video.srcObject = null;
+    startBtn.style.display = 'inline-block';
+    stopBtn.style.display = 'none';
+    captureBtn.style.display = 'none';
+    autoScanBtn.style.display = 'none';
+    scanningIndicator.classList.remove('active');
+    resultDiv.className = 'result';
+    resultDiv.innerHTML = '';
+}
+
+function toggleAutoScan() {
+    isAutoScanning = !isAutoScanning;
+    
+    if (isAutoScanning) {
+        autoScanBtn.textContent = 'Stop Auto Scan';
+        scanningInterval = setInterval(scanFrame, 1000);
+    } else {
+        autoScanBtn.textContent = 'Auto Scan';
+        clearInterval(scanningInterval);
+        scanningInterval = null;
+    }
+}
+
+async function captureFrame() {
+    if (!stream) return;
+    
+    try {
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        scanningIndicator.classList.add('active');
+        resultDiv.className = 'result';
+        resultDiv.innerHTML = '';
+        
+        canvas.toBlob(async (blob) => {
+            const file = new File([blob], 'capture.png', { type: 'image/png' });
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const response = await fetch('/scan/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    if (data.status === 'valid') {
+                        resultDiv.innerHTML = `
+                            <i class="fas fa-check-circle"></i> ${data.message}<br>
+                            <small>${data.data}</small>
+                            <div class="product-actions">
+                                <button class="view-product" data-url="${data.product_url}">View Product</button>
+                                <button class="add-to-cart" data-url="${data.product_url}">Add to Cart</button>
+                            </div>
+                        `;
+                        resultDiv.className = 'result valid';
+                    } else {
+                        resultDiv.innerHTML = `<i class="fas fa-times-circle"></i> ${data.message}`;
+                        resultDiv.className = 'result invalid';
+                    }
+                } else {
+                    resultDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${data.error}`;
+                    resultDiv.className = 'result error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> Error scanning image: ${error.message}`;
+                resultDiv.className = 'result error';
+            } finally {
+                scanningIndicator.classList.remove('active');
+            }
+        }, 'image/png');
+    } catch (error) {
+        resultDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> Error capturing image: ${error.message}`;
+        resultDiv.className = 'result error';
+        scanningIndicator.classList.remove('active');
+    }
+}
+
+async function scanFrame() {
+    if (!stream || !isAutoScanning) return;
+    
+    try {
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        scanningIndicator.classList.add('active');
+        
+        canvas.toBlob(async (blob) => {
+            const file = new File([blob], 'scan.png', { type: 'image/png' });
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const response = await fetch('/scan/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.status === 'valid') {
+                    isAutoScanning = false;
+                    clearInterval(scanningInterval);
+                    scanningInterval = null;
+                    autoScanBtn.textContent = 'Auto Scan';
+                    
+                    resultDiv.innerHTML = `
+                        <i class="fas fa-check-circle"></i> ${data.message}<br>
+                        <small>${data.data}</small>
+                        <div class="product-actions">
+                            <button class="view-product" data-url="${data.product_url}">View Product</button>
+                            <button class="add-to-cart" data-url="${data.product_url}">Add to Cart</button>
+                        </div>
+                    `;
+                    resultDiv.className = 'result valid';
+                }
+            } finally {
+                setTimeout(() => {
+                    scanningIndicator.classList.remove('active');
+                }, 300);
+            }
+        }, 'image/png');
+    } catch (error) {
+        console.error('Scan error:', error);
+        scanningIndicator.classList.remove('active');
+    }
+}
+
+// Product popup functions
+let popupWindow = null;
+let popupCheckInterval = null;
+
+function openProductPopup(productUrl) {
+    if (popupWindow && !popupWindow.closed) {
+        popupWindow.close();
+    }
+
+    // Use screen dimensions for full screen
+    const width = screen.availWidth;
+    const height = screen.availHeight;
+    
+    popupWindow = window.open(
+        productUrl,
+        'productPopup',
+        `width=${width},height=${height},left=0,top=0,` +
+        `resizable=yes,scrollbars=yes,` +
+        `menubar=no,toolbar=no,location=no,status=no`
+    );
+
+    if (popupWindow) {
+        // Try to maximize the window (works in some browsers)
+        try {
+            popupWindow.moveTo(0, 0);
+            popupWindow.resizeTo(screen.availWidth, screen.availHeight);
+        } catch (e) {
+            console.log("Couldn't resize window:", e);
+        }
+        
+        popupWindow.focus();
+        popupCheckInterval = setInterval(() => {
+            if (popupWindow.closed) {
+                clearInterval(popupCheckInterval);
+                popupWindow = null;
+                refreshCartCount();
+            }
+        }, 500);
+    } else {
+        document.getElementById('popupNotice').style.display = 'block';
+    }
+}
+
+function refreshCartCount() {
+    fetch('/store/?wc-ajax=get_refreshed_cart_fragment')
+        .then(response => response.text())
+        .then(html => {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const cartCount = doc.querySelector('.cart-count')?.textContent || '0';
+            document.getElementById('cart-count').textContent = cartCount;
+        })
+        .catch(error => {
+            console.error('Error refreshing cart count:', error);
+        });
+}
+
+// Initialize cart count on page load
+document.addEventListener('DOMContentLoaded', refreshCartCount);
+
+// Periodically refresh cart count (every 30 seconds)
+setInterval(refreshCartCount, 30000);
+
+// Refresh cart when tab becomes visible
+document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) refreshCartCount();
+});
+
+// View cart button
+document.getElementById('view-cart-btn').addEventListener('click', () => {
+    openProductPopup('https://www.smartgrocery.co.za/store/cart/');
+});
+
+// Handle all product action buttons
+document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('view-product')) {
+        e.preventDefault();
+        openProductPopup(e.target.dataset.url);
+    } else if (e.target.classList.contains('add-to-cart')) {
+        e.preventDefault();
+        openProductPopup(e.target.dataset.url + '?add-to-cart-now=1');
+    }
+});
+
+
+
+// Clean up
+window.addEventListener('beforeunload', () => {
+    if (popupWindow && !popupWindow.closed) {
+        popupWindow.close();
+    }
+    if (popupCheckInterval) {
+        clearInterval(popupCheckInterval);
+    }
+    stopCamera();
+});
+</script>
+</body>
+</html>
